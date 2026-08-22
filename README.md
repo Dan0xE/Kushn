@@ -15,7 +15,7 @@
 
 ## Overview
 
-**Kushn** written in Rust for generating SHA256 hashes of files. <br />
+**Kushn** is a tool written in Rust for generating SHA256 hashes of files. <br />
 It recursively scans all files in the current directory and its subdirectories, creating a JSON file. <br />
 
 ---
