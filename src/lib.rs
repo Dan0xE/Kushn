@@ -1,3 +1,4 @@
+use digest_io::IoWrapper;
 use serde::{Deserialize, Serialize};
 use sha2::{Digest, Sha256};
 use std::path::Path;
@@ -61,10 +62,10 @@ fn build_file_ignore_patterns(ignore: &[String]) -> Result<Vec<glob::Pattern>, g
 /// ```
 pub fn calculate_file_hash<P: AsRef<Path>>(file_path: P) -> KushnResult<String> {
     let mut file = fs::File::open(file_path)?;
-    let mut hasher = Sha256::new();
+    let mut hasher = IoWrapper(Sha256::new());
     io::copy(&mut file, &mut hasher)?;
-    let hash_result = hasher.finalize();
-    Ok(format!("{:x}", hash_result))
+    let hash_result = hasher.0.finalize();
+    Ok(hex::encode(hash_result))
 }
 
 /// Processes a single file and returns its hash unless it matches an ignore pattern.
@@ -200,9 +201,7 @@ pub fn process_directory<P: AsRef<Path>>(
                 continue;
             }
 
-            let normalized_relative = relative_path
-                .to_string_lossy()
-                .replace('\\', "/");
+            let normalized_relative = relative_path.to_string_lossy().replace('\\', "/");
             let hash = calculate_file_hash(path)?;
             results.push(FileHash {
                 path: normalized_relative,
@@ -268,7 +267,7 @@ mod tests {
         fs::write(&file_path, b"hello world")?;
 
         let hash = calculate_file_hash(&file_path)?;
-        let expected = format!("{:x}", Sha256::digest(b"hello world"));
+        let expected = hex::encode(Sha256::digest(b"hello world"));
 
         assert_eq!(hash, expected);
         Ok(())
@@ -297,7 +296,7 @@ mod tests {
             let result = process_file("include.txt", &[])?;
             let file_hash = result.expect("expected file hash entry");
             assert_eq!(file_hash.path, "include.txt");
-            let expected = format!("{:x}", Sha256::digest(b"include me"));
+            let expected = hex::encode(Sha256::digest(b"include me"));
             assert_eq!(file_hash.hash, expected);
             Ok(())
         })
