@@ -4,7 +4,7 @@ use std::fs;
 use std::io;
 use std::path::Path;
 
-use kushn::{FileHash, KushnError, calculate_file_hash, process_directory};
+use kushn::{FileHash, KushnError, process_directory};
 
 #[derive(Parser)]
 #[command(author, version, about, long_about = None)]
@@ -28,21 +28,10 @@ fn main() -> Result<(), KushnError> {
         Vec::new()
     };
 
-    let mut file_hashes = process_directory(&current_dir, &ignore_patterns)?;
+    let file_hashes = process_directory(&current_dir, &ignore_patterns)?;
     let output_file_name = cli.name;
 
     let output_file_path = current_dir.join(&output_file_name);
-    write_hashes_to_path(&output_file_path, &file_hashes)?;
-
-    let result_file_hash = calculate_file_hash(&output_file_path)?;
-    let result_file_entry = FileHash {
-        path: output_file_name.clone(),
-        hash: result_file_hash,
-    };
-    file_hashes.push(result_file_entry);
-
-    // NOTE reason to why we write the file twice is to ensure
-    // that the output file itself is included in the hash manifest
     write_hashes_to_path(&output_file_path, &file_hashes)?;
 
     println!("File hashes generated and saved to {}.", output_file_name);
