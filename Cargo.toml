@@ -1,6 +1,6 @@
 [package]
 name = "kushn"
-version = "0.1.5"
+version = "0.2.0"
 edition = "2024"
 authors = ["dan0xe <dan0xe@proton.me>"]
 description = "Kushn utility written in Rust for generating SHA256 hashes of files."
